@@ -33,7 +33,7 @@ export const SITE_CONFIG: SiteConfig = {
   tagline: 'Where Every Stitch Becomes a Statement.',
   description:
     'SP Collections — Premium custom tailoring, designer blouses, bridal ensembles, and contemporary Indian fashion crafted with care, precision, and passion.',
-  siteUrl: 'https://spcollections.example.com',
+  siteUrl: 'https://spcollections.vercel.app',
   logoPath: '/logo.png',
   contact: {
     phoneDisplay: '+91 63723 02910',

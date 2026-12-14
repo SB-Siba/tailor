@@ -24,13 +24,15 @@ export function usePageMeta({ title, description, canonicalPath, jsonLd }: PageM
     setMeta('meta[name="twitter:description"]', description);
 
     if (canonicalPath) {
+      const canonicalHref = `${SITE_CONFIG.siteUrl}${canonicalPath === '/' ? '/' : canonicalPath}`;
+      setMeta('meta[property="og:url"]', canonicalHref);
       let canonical = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
       if (!canonical) {
         canonical = document.createElement('link');
         canonical.rel = 'canonical';
         document.head.appendChild(canonical);
       }
-      canonical.href = `${SITE_CONFIG.siteUrl}${canonicalPath}`;
+      canonical.href = canonicalHref;
     }
 
     const scriptId = 'sp-collections-jsonld';
