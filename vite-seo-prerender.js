@@ -110,7 +110,7 @@ function injectRouteHeadAndBody(templateHtml, page) {
     html = html.replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, "<meta name=\"twitter:image\" content=\"".concat(escapeHtml(fullImage), "\" />"));
     var jsonLdScript = "<script id=\"sp-collections-jsonld\" type=\"application/ld+json\">".concat(JSON.stringify(page.jsonLd), "</script>");
     html = html.replace('</head>', "    ".concat(jsonLdScript, "\n  </head>"));
-    html = html.replace('<div id="root"></div>', "<div id=\"root\">".concat(page.seoBodyHtml, "</div>"));
+    html = html.replace('<div id="root"></div>', "<div id=\"root\"><div aria-hidden=\"true\" style=\"position:fixed;inset:0;background:#F8F3EA;z-index:99;\"></div><div style=\"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;\">".concat(page.seoBodyHtml, "</div></div>"));
     return html;
 }
 export function seoPrerenderPlugin() {
