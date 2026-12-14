@@ -1,0 +1,59 @@
+@keyframes threadPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(4px);
+  }
+}
+
+@keyframes goldShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.animate-thread-pulse {
+  animation: threadPulse 2.4s ease-in-out infinite;
+}
+
+.btn-gold-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-gold-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 25%,
+    rgba(255, 255, 255, 0.25) 50%,
+    transparent 75%
+  );
+  background-size: 200% 100%;
+  transition: background-position 0.6s ease;
+  background-position: -200% 0;
+  pointer-events: none;
+}
+
+.btn-gold-sheen:hover::after {
+  background-position: 200% 0;
+}
+
+.editorial-image-zoom img,
+.editorial-image-zoom .media-surface {
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.editorial-image-zoom:hover img,
+.editorial-image-zoom:hover .media-surface {
+  transform: scale(1.045);
+}

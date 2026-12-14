@@ -1,0 +1,118 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-burgundy: #421626;
+    --color-wine: #681f3c;
+    --color-gold: #c8a66a;
+    --color-ivory: #f8f3ea;
+    --color-rose: #d9a8ae;
+    --color-charcoal: #252024;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    background-color: #f8f3ea;
+    color: #252024;
+    overflow-x: clip;
+  }
+
+  body {
+    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    background-color: #f8f3ea;
+    color: #252024;
+    overflow-x: clip;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-editorial {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+}
+
+/* Custom Editorial Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f2e9da;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #681f3c 0%, #c8a66a 100%);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #421626;
+}
+
+/* Layered Luxury Couture Surface Textures (Non-Regional, Contemporary Indian Editorial) */
+.bg-atelier-weave {
+  background-color: #f8f3ea;
+  background-image:
+    linear-gradient(90deg, rgba(200, 166, 106, 0.05) 1px, transparent 1px),
+    linear-gradient(rgba(66, 22, 38, 0.035) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.bg-atelier-silk {
+  background-color: #421626;
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(200, 166, 106, 0.14) 0%, transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(217, 168, 174, 0.12) 0%, transparent 50%),
+    linear-gradient(135deg, #421626 0%, #681f3c 55%, #2d0e19 100%);
+}
+
+.bg-ivory-layered {
+  background-color: #f8f3ea;
+  background-image:
+    radial-gradient(circle at 85% 15%, rgba(217, 168, 174, 0.16) 0%, transparent 45%),
+    radial-gradient(circle at 10% 85%, rgba(200, 166, 106, 0.12) 0%, transparent 42%),
+    linear-gradient(180deg, #f8f3ea 0%, #f2e9da 100%);
+}
+
+.bg-couture-trim {
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(200, 166, 106, 0.55) 0px,
+    rgba(200, 166, 106, 0.55) 12px,
+    transparent 12px,
+    transparent 18px,
+    rgba(217, 168, 174, 0.45) 18px,
+    rgba(217, 168, 174, 0.45) 22px,
+    transparent 22px,
+    transparent 28px
+  );
+}
+
+.gold-hairline {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, #c8a66a 50%, transparent 100%);
+}
+
+.editorial-frame {
+  border: 1px solid rgba(200, 166, 106, 0.35);
+  box-shadow: 0 24px 60px -18px rgba(66, 22, 38, 0.16);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
