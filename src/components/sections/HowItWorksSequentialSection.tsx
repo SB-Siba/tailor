@@ -78,6 +78,7 @@ const PROCESS_STEPS: ProcessStep[] = [
 
 export function HowItWorksSequentialSection() {
   const sectionRef = useRef<HTMLDivElement>(null);
+  const mobileTrackRef = useRef<HTMLDivElement>(null);
   const [activeStep, setActiveStep] = useState(0);
 
   useGSAP(
@@ -110,15 +111,8 @@ export function HowItWorksSequentialSection() {
       });
 
       mm.add('(max-width: 1023px)', () => {
-        const cards = gsap.utils.toArray<HTMLElement>('.mobile-step-item');
-        cards.forEach((card, idx) => {
-          ScrollTrigger.create({
-            trigger: card,
-            start: 'top 65%',
-            onEnter: () => setActiveStep(idx),
-            onEnterBack: () => setActiveStep(idx),
-          });
-        });
+        // Mobile uses native horizontal snap scrolling synced via onScroll
+        return () => {};
       });
 
       return () => mm.revert();
@@ -154,7 +148,12 @@ export function HowItWorksSequentialSection() {
                 type="button"
                 role="tab"
                 aria-selected={activeStep === idx}
-                onClick={() => setActiveStep(idx)}
+                onClick={() => {
+                  setActiveStep(idx);
+                  const track = mobileTrackRef.current;
+                  const card = track?.children[idx] as HTMLElement | undefined;
+                  card?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }}
                 className={cn(
                   'rounded-full px-3.5 py-1.5 text-xs font-medium transition-all',
                   activeStep === idx
@@ -228,35 +227,66 @@ export function HowItWorksSequentialSection() {
           </div>
         </div>
 
-        {/* Mobile Sequential View */}
-        <div className="my-8 space-y-6 lg:hidden">
-          {PROCESS_STEPS.map((step, idx) => (
-            <div
-              key={step.number}
-              className={cn(
-                'mobile-step-item rounded-editorial border p-4 transition-all duration-300 space-y-4',
-                activeStep === idx
-                  ? 'border-gold bg-burgundy-deep/75 shadow-editorial'
-                  : 'border-gold/25 bg-burgundy-deep/35'
-              )}
-            >
-              <div className="relative aspect-[16/10] overflow-hidden rounded-editorial">
-                <img
-                  src={step.image}
-                  alt={step.alt}
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-                <span className="absolute bottom-2 left-3 font-serif text-4xl font-semibold text-gold-light drop-shadow">
-                  {step.number}
-                </span>
+        {/* Mobile & Tablet Horizontal Snap-Scrolling View */}
+        <div className="my-8 lg:hidden space-y-4">
+          <div
+            ref={mobileTrackRef}
+            onScroll={(e) => {
+              const el = e.currentTarget;
+              const maxScroll = el.scrollWidth - el.clientWidth;
+              if (maxScroll <= 0) return;
+              const ratio = el.scrollLeft / maxScroll;
+              const idx = Math.min(
+                PROCESS_STEPS.length - 1,
+                Math.round(ratio * (PROCESS_STEPS.length - 1))
+              );
+              setActiveStep(idx);
+            }}
+            className="flex gap-4 overflow-x-auto snap-x snap-mandatory scroll-smooth pb-3 -mx-4 px-4 sm:-mx-6 sm:px-6"
+          >
+            {PROCESS_STEPS.map((step, idx) => (
+              <div
+                key={step.number}
+                className={cn(
+                  'mobile-step-item w-[82vw] sm:w-[62vw] shrink-0 snap-center rounded-editorial border p-4 transition-all duration-300 space-y-4',
+                  activeStep === idx
+                    ? 'border-gold bg-burgundy-deep/80 shadow-editorial'
+                    : 'border-gold/25 bg-burgundy-deep/40'
+                )}
+              >
+                <div className="relative aspect-[16/10] overflow-hidden rounded-editorial">
+                  <img
+                    src={step.image}
+                    alt={step.alt}
+                    loading="lazy"
+                    className="h-full w-full object-cover"
+                  />
+                  <span className="absolute bottom-2 left-3 font-serif text-4xl font-semibold text-gold-light drop-shadow">
+                    {step.number}
+                  </span>
+                </div>
+                <div className="space-y-1.5">
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-gold-light">
+                    Step {step.number} of 07
+                  </p>
+                  <h3 className="font-serif text-2xl font-semibold text-ivory">{step.title}</h3>
+                  <p className="text-xs leading-relaxed text-ivory-warm/85">{step.description}</p>
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <h3 className="font-serif text-2xl font-semibold text-ivory">{step.title}</h3>
-                <p className="text-xs leading-relaxed text-ivory-warm/85">{step.description}</p>
-              </div>
+            ))}
+          </div>
+
+          <div className="space-y-2">
+            <div className="h-1 w-full rounded-full bg-burgundy-deep overflow-hidden">
+              <div
+                className="h-full bg-gold transition-all duration-300"
+                style={{ width: `${((activeStep + 1) / PROCESS_STEPS.length) * 100}%` }}
+              />
             </div>
-          ))}
+            <p className="text-center text-[10px] uppercase tracking-[0.2em] text-rose-soft/80">
+              Swipe horizontally to explore all 7 steps
+            </p>
+          </div>
         </div>
       </div>
     </section>

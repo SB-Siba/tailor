@@ -1,34 +1,39 @@
 import { Link } from 'react-router-dom';
 import { ArrowUpRight } from 'lucide-react';
 import type { ProductItem } from '@/data/products';
-import { EditorialMediaFrame } from '@/components/common/EditorialMediaFrame';
+import { AnimatedImageReveal, type RevealDirection } from '@/components/animations/AnimatedImageReveal';
+import { ImageHoverOverlay } from '@/components/animations/ImageHoverOverlay';
 import { WhatsAppButton } from '@/components/buttons/WhatsAppButton';
 import { buildProductWhatsAppMessage } from '@/config/whatsapp';
 
 interface ProductCardProps {
   product: ProductItem;
+  revealDirection?: RevealDirection;
 }
 
-export function ProductCard({ product }: ProductCardProps) {
+export function ProductCard({
+  product,
+  revealDirection = 'bottom-to-top',
+}: ProductCardProps) {
   const primaryMedia = product.media[0];
   const productPath = `/collections/${product.slug}`;
   const fullUrl =
     typeof window !== 'undefined' ? `${window.location.origin}${productPath}` : productPath;
 
   return (
-    <article className="group editorial-image-zoom flex flex-col overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial">
+    <article className="group flex flex-col overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial">
       <Link to={productPath} className="block relative">
-        <EditorialMediaFrame
-          src={primaryMedia.src}
-          alt={primaryMedia.alt}
-          label={product.name}
-          sublabel={product.weaveOrCraft}
-          swatchColor={product.availableColours[0]?.hex || '#681F3C'}
-          isPlaceholder={primaryMedia.isPlaceholder}
-          aspectClass="aspect-[3/4]"
-          className="rounded-none border-0"
-        />
-        <span className="absolute left-3 top-3 rounded-full border border-gold/40 bg-ivory/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy backdrop-blur-sm">
+        <ImageHoverOverlay caption="View Details" tone="charcoal">
+          <AnimatedImageReveal
+            src={primaryMedia.src}
+            alt={primaryMedia.alt}
+            revealDirection={revealDirection}
+            overlayColour="burgundy"
+            aspectClass="aspect-[3/4]"
+            objectPosition="center top"
+          />
+        </ImageHoverOverlay>
+        <span className="pointer-events-none absolute left-3 top-3 z-30 rounded-full border border-gold/40 bg-ivory/95 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-burgundy backdrop-blur-sm">
           {product.categoryName}
         </span>
       </Link>

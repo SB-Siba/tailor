@@ -15,7 +15,7 @@ export function AboutPage() {
 
   return (
     <div className="bg-ivory min-h-screen">
-      <section className="bg-atelier-silk text-ivory py-16 sm:py-24 border-b border-gold/30">
+      <section className="bg-atelier-silk text-ivory pt-28 pb-16 sm:pt-32 sm:pb-24 border-b border-gold/30">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 text-center space-y-4">
           <p className="text-xs font-semibold uppercase tracking-[0.26em] text-gold-light">
             Our Story &amp; Philosophy

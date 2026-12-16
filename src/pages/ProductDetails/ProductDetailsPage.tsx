@@ -59,7 +59,7 @@ export function ProductDetailsPage() {
   const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 3);
 
   return (
-    <div className="bg-ivory min-h-screen py-10 sm:py-14">
+    <div className="bg-ivory min-h-screen pt-24 pb-12 sm:pt-28 sm:pb-16">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-16">
         {/* Breadcrumbs */}
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-charcoal-muted">

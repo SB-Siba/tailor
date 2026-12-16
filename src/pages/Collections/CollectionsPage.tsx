@@ -4,6 +4,7 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { COLLECTION_CATEGORIES } from '@/data/categories';
 import { PRODUCTS } from '@/data/products';
 import { SectionHeading } from '@/components/common/SectionHeading';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { ProductCard } from '@/components/products/ProductCard';
 import { WhatsAppButton } from '@/components/buttons/WhatsAppButton';
 import { buildCustomOrderWhatsAppMessage } from '@/config/whatsapp';
@@ -55,7 +56,7 @@ export function CollectionsPage() {
   return (
     <div className="bg-ivory min-h-screen">
       {/* Header Banner */}
-      <section className="bg-atelier-silk text-ivory py-14 sm:py-20 border-b border-gold/30">
+      <section className="bg-atelier-silk text-ivory pt-28 pb-14 sm:pt-32 sm:pb-20 border-b border-gold/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             theme="dark"
@@ -83,20 +84,22 @@ export function CollectionsPage() {
           </div>
 
           <div className="flex items-center gap-3">
-            <SlidersHorizontal className="h-4 w-4 text-wine" />
-            <label htmlFor="sort-select" className="text-xs uppercase tracking-[0.16em] text-charcoal-soft">
+            <SlidersHorizontal className="h-4 w-4 text-wine shrink-0" />
+            <span className="text-xs uppercase tracking-[0.16em] text-charcoal-soft shrink-0">
               Sort:
-            </label>
-            <select
+            </span>
+            <CustomSelect
               id="sort-select"
+              label="Sort collections"
               value={sortBy}
-              onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="rounded-editorial border border-gold/40 bg-ivory-pure px-3 py-2 text-xs text-charcoal focus:border-burgundy focus:outline-none"
-            >
-              <option value="featured">Featured First</option>
-              <option value="name-asc">Name (A–Z)</option>
-              <option value="name-desc">Name (Z–A)</option>
-            </select>
+              onChange={(val) => setSortBy(val as SortOption)}
+              options={[
+                { value: 'featured', label: 'Featured First' },
+                { value: 'name-asc', label: 'Name (A–Z)' },
+                { value: 'name-desc', label: 'Name (Z–A)' },
+              ]}
+              className="w-44"
+            />
           </div>
         </div>
 

@@ -21,9 +21,9 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     description:
       'Custom-drafted designer blouses featuring sculpted necklines, hand-finished piping, and balanced drape tailored to your posture.',
     featuredOnHome: true,
-    swatchColor: '#681F3C',
-    assetPath: MEDIA_MANIFEST.finalRevealCouture.src,
-    alt: 'Designer blouse and bespoke couture detailing',
+    swatchColor: '#421626',
+    assetPath: MEDIA_MANIFEST.burgundyVelvetBlouse.src,
+    alt: MEDIA_MANIFEST.burgundyVelvetBlouse.alt,
   },
   {
     id: 'traditional-blouses',
@@ -33,9 +33,9 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     description:
       'Timeless Indian blouse silhouettes crafted to honour handwoven sarees, zari borders, and classic festive drapes.',
     featuredOnHome: true,
-    swatchColor: '#421626',
-    assetPath: MEDIA_MANIFEST.studioParallaxSewing.src,
-    alt: 'Traditional blouse tailoring with rich wine silk',
+    swatchColor: '#C8A66A',
+    assetPath: MEDIA_MANIFEST.ivoryTissueBlouse.src,
+    alt: MEDIA_MANIFEST.ivoryTissueBlouse.alt,
   },
   {
     id: 'bridal-blouses',
@@ -45,9 +45,9 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     description:
       'Heirloom bridal blouses and wedding ensembles with zardozi-inspired detailing and precision inner lining for all-day comfort.',
     featuredOnHome: true,
-    swatchColor: '#C8A66A',
-    assetPath: MEDIA_MANIFEST.finalRevealCouture.src,
-    alt: 'Bridal couture ensemble with antique gold embroidery',
+    swatchColor: '#681F3C',
+    assetPath: MEDIA_MANIFEST.wineBridalLehenga.src,
+    alt: MEDIA_MANIFEST.wineBridalLehenga.alt,
   },
   {
     id: 'festive-collections',
@@ -57,9 +57,9 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     description:
       'Celebratory palettes in deep burgundy, wine, and champagne gold designed for weddings, receptions, and family festivities.',
     featuredOnHome: true,
-    swatchColor: '#681F3C',
+    swatchColor: '#C8A66A',
     assetPath: MEDIA_MANIFEST.festiveAnarkali.src,
-    alt: 'Festive silk Anarkali in champagne gold and burgundy',
+    alt: MEDIA_MANIFEST.festiveAnarkali.alt,
   },
   {
     id: 'designer-kurtis',
@@ -70,8 +70,8 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
       'Breathable silk, cotton, and linen kurtis with refined yoke detailing, crisp collars, and effortless movement.',
     featuredOnHome: true,
     swatchColor: '#D9A8AE',
-    assetPath: MEDIA_MANIFEST.contemporaryEthnic.src,
-    alt: 'Contemporary designer kurti and tailored co-ord set',
+    assetPath: MEDIA_MANIFEST.champagneKurti.src,
+    alt: MEDIA_MANIFEST.champagneKurti.alt,
   },
   {
     id: 'ethnic-wear',
@@ -83,7 +83,7 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     featuredOnHome: true,
     swatchColor: '#252024',
     assetPath: MEDIA_MANIFEST.contemporaryEthnic.src,
-    alt: 'Contemporary Indian ethnic wear in charcoal and champagne gold',
+    alt: MEDIA_MANIFEST.contemporaryEthnic.alt,
   },
   {
     id: 'custom-outfits',
@@ -93,9 +93,9 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     description:
       'One-of-a-kind outfits brought to life from your fabric, reference inspiration, or collaborative studio consultation.',
     featuredOnHome: true,
-    swatchColor: '#C8A66A',
-    assetPath: MEDIA_MANIFEST.heroTailorStudio.src,
-    alt: 'Custom tailoring studio crafting bespoke silk creations',
+    swatchColor: '#421626',
+    assetPath: MEDIA_MANIFEST.coutureFlatlay.src,
+    alt: MEDIA_MANIFEST.coutureFlatlay.alt,
   },
   {
     id: 'ready-made-collections',
@@ -104,8 +104,8 @@ export const COLLECTION_CATEGORIES: CategoryItem[] = [
     subtitle: 'Studio-Finished & Ready to Alter',
     description:
       'Select studio pieces available for immediate trial and personalised fitting adjustments.',
-    swatchColor: '#D9A8AE',
-    assetPath: MEDIA_MANIFEST.festiveAnarkali.src,
-    alt: 'Ready-made studio designer collection',
+    swatchColor: '#681F3C',
+    assetPath: MEDIA_MANIFEST.finalRevealCouture.src,
+    alt: MEDIA_MANIFEST.finalRevealCouture.alt,
   },
 ];

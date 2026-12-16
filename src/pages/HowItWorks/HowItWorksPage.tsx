@@ -104,7 +104,7 @@ export function HowItWorksPage() {
 
   return (
     <div className="bg-ivory min-h-screen">
-      <section className="bg-atelier-silk text-ivory py-14 sm:py-20 border-b border-gold/30">
+      <section className="bg-atelier-silk text-ivory pt-28 pb-14 sm:pt-32 sm:pb-20 border-b border-gold/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             theme="dark"

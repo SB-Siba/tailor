@@ -7,15 +7,27 @@ import {
   type GalleryCategory,
 } from '@/data/gallery';
 import { SectionHeading } from '@/components/common/SectionHeading';
-import { EditorialMediaFrame } from '@/components/common/EditorialMediaFrame';
+import { AnimatedImageReveal, type RevealDirection } from '@/components/animations/AnimatedImageReveal';
+import { ImageHoverOverlay } from '@/components/animations/ImageHoverOverlay';
 import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/utils/cn';
+
+const REVEAL_DIRECTIONS: RevealDirection[] = [
+  'bottom-to-top',
+  'left-to-right',
+  'diagonal-bl-tr',
+  'right-to-left',
+  'top-to-bottom',
+  'diagonal-tr-bl',
+  'diagonal-tl-br',
+  'diagonal-br-tl',
+];
 
 export function GalleryPage() {
   usePageMeta({
     title: 'Atelier Gallery | SP Collections — Blouses, Embroidery & Studio',
     description:
-      'Explore SP Collections photography: designer blouses, traditional outfits, bridal designs, Odisha fabrics, embroidery, and studio craftsmanship.',
+      'Explore SP Collections photography: designer blouses, contemporary outfits, bridal designs, embroidery, and studio craftsmanship.',
     canonicalPath: '/gallery',
   });
 
@@ -54,20 +66,19 @@ export function GalleryPage() {
 
   return (
     <div className="bg-ivory min-h-screen">
-      <section className="bg-atelier-silk text-ivory py-14 sm:py-20 border-b border-gold/30">
+      <section className="bg-atelier-silk text-ivory pt-28 pb-14 sm:pt-32 sm:pb-20 border-b border-gold/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             theme="dark"
             eyebrow="Visual Archive"
             scriptAccent="Craft in Focus"
             title="Atelier Gallery"
-            description="Designer blouses, bridal detailing, Odisha handloom textures, stitching work, and finished creations."
+            description="Designer blouses, bridal detailing, curated fabrics, embroidery, stitching work, and finished creations."
           />
         </div>
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 space-y-10">
-        {/* Category Filters */}
         <div className="flex flex-wrap justify-center gap-2">
           {GALLERY_CATEGORIES.map((cat) => (
             <button
@@ -89,7 +100,6 @@ export function GalleryPage() {
           ))}
         </div>
 
-        {/* Masonry Columns */}
         <div className="columns-1 gap-5 sm:columns-2 lg:columns-3 space-y-5">
           {filteredItems.map((item, idx) => {
             const aspectMap = {
@@ -98,22 +108,25 @@ export function GalleryPage() {
               square: 'aspect-square',
             };
             return (
-              <button
+              <div
                 key={item.id}
-                type="button"
-                onClick={() => setLightboxIndex(idx)}
-                className="group editorial-image-zoom block w-full break-inside-avoid overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure text-left shadow-sm transition-shadow hover:shadow-editorial focus:outline-none focus-visible:ring-2 focus-visible:ring-gold"
+                className="break-inside-avoid overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure shadow-sm transition-shadow hover:shadow-editorial"
               >
-                <EditorialMediaFrame
-                  src={item.src}
-                  alt={item.title}
-                  label={item.title}
-                  sublabel={item.caption}
-                  swatchColor="#681F3C"
-                  isPlaceholder={item.isPlaceholder}
-                  aspectClass={aspectMap[item.aspect]}
-                  className="rounded-none border-0"
-                />
+                <ImageHoverOverlay
+                  onExpand={() => setLightboxIndex(idx)}
+                  ariaLabel={`Expand ${item.title}`}
+                  caption={item.category}
+                  tone="charcoal"
+                >
+                  <AnimatedImageReveal
+                    src={item.src}
+                    alt={item.title}
+                    revealDirection={REVEAL_DIRECTIONS[idx % REVEAL_DIRECTIONS.length]}
+                    overlayColour={idx % 2 === 0 ? 'burgundy' : 'wine'}
+                    aspectClass={aspectMap[item.aspect]}
+                    objectPosition="center top"
+                  />
+                </ImageHoverOverlay>
                 <div className="p-4 space-y-1">
                   <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-wine">
                     {item.category}
@@ -123,7 +136,7 @@ export function GalleryPage() {
                   </h3>
                   <p className="text-xs text-charcoal-soft">{item.fabricNote}</p>
                 </div>
-              </button>
+              </div>
             );
           })}
         </div>
@@ -174,14 +187,10 @@ export function GalleryPage() {
             </button>
 
             <div className="w-full max-w-2xl space-y-4">
-              <EditorialMediaFrame
+              <img
                 src={activeItem.src}
                 alt={activeItem.title}
-                label={activeItem.title}
-                sublabel={activeItem.caption}
-                swatchColor="#681F3C"
-                isPlaceholder={activeItem.isPlaceholder}
-                aspectClass="aspect-[4/3]"
+                className="max-h-[75vh] w-full rounded-editorial border border-gold/40 object-contain bg-charcoal"
               />
               <div className="flex items-center justify-between text-ivory">
                 <div>

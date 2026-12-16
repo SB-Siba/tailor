@@ -1,3 +1,5 @@
+import { ScrollTextReveal } from '@/components/animations/ScrollTextReveal';
+import { AnimatedDecorativeLine } from '@/components/animations/AnimatedDecorativeLine';
 import { cn } from '@/utils/cn';
 
 interface SectionHeadingProps {
@@ -52,31 +54,32 @@ export function SectionHeading({
         </p>
       )}
 
-      <h2
+      <ScrollTextReveal
+        as="h2"
+        text={title}
+        mode="words"
         className={cn(
           'font-serif text-3xl sm:text-4xl lg:text-5xl font-semibold leading-[1.12]',
           isDark ? 'text-ivory' : 'text-burgundy'
         )}
-      >
-        {title}
-      </h2>
+      />
 
-      <div
-        className={cn(
-          'gold-hairline w-28 pt-1',
-          isCenter ? 'mx-auto' : 'mr-auto'
-        )}
+      <AnimatedDecorativeLine
+        direction={isCenter ? 'horizontal-center' : 'horizontal'}
+        className={cn('pt-0.5', isCenter ? 'mx-auto' : 'mr-auto')}
       />
 
       {description && (
-        <p
+        <ScrollTextReveal
+          as="p"
+          text={description}
+          mode="fade-up"
+          delay={0.1}
           className={cn(
             'text-sm sm:text-base leading-relaxed pt-1',
             isDark ? 'text-ivory-warm/85' : 'text-charcoal-soft'
           )}
-        >
-          {description}
-        </p>
+        />
       )}
     </div>
   );

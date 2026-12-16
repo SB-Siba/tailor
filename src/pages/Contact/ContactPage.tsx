@@ -4,6 +4,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { MapPin, Phone, Clock, Mail, Instagram, Facebook, CheckCircle2 } from 'lucide-react';
 import { SectionHeading } from '@/components/common/SectionHeading';
+import { CustomSelect } from '@/components/common/CustomSelect';
 import { WhatsAppButton } from '@/components/buttons/WhatsAppButton';
 import { SITE_CONFIG } from '@/config/site';
 import { buildWhatsAppUrl } from '@/config/whatsapp';
@@ -32,6 +33,8 @@ export function ContactPage() {
   const {
     register,
     handleSubmit,
+    watch,
+    setValue,
     formState: { errors },
     reset,
   } = useForm<ContactFormValues>({
@@ -40,6 +43,8 @@ export function ContactPage() {
       serviceType: 'Custom Blouse Stitching',
     },
   });
+
+  const serviceTypeValue = watch('serviceType');
 
   const onSubmit = (data: ContactFormValues) => {
     const composed = `Hello SP Collections! My name is ${data.name} (${data.phone}). Enquiry: ${data.serviceType}. Details: ${data.message}`;
@@ -50,7 +55,7 @@ export function ContactPage() {
 
   return (
     <div className="bg-ivory min-h-screen">
-      <section className="bg-atelier-silk text-ivory py-14 sm:py-20 border-b border-gold/30">
+      <section className="bg-atelier-silk text-ivory pt-28 pb-14 sm:pt-32 sm:pb-20 border-b border-gold/30">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <SectionHeading
             theme="dark"
@@ -223,21 +228,25 @@ export function ContactPage() {
                   <label htmlFor="serviceType" className="text-xs font-semibold text-burgundy">
                     Enquiry Topic
                   </label>
-                  <select
+                  <CustomSelect
                     id="serviceType"
-                    {...register('serviceType')}
-                    className="w-full rounded-editorial border border-gold/40 bg-ivory px-3.5 py-2.5 text-sm focus:border-burgundy focus:outline-none"
-                  >
-                    <option value="Custom Blouse Stitching">Custom Blouse Stitching</option>
-                    <option value="Bridal Blouse Stitching">Bridal Blouse Stitching</option>
-                    <option value="Odisha Saree & Traditional Outfit">
-                      Odisha Saree &amp; Traditional Outfit
-                    </option>
-                    <option value="Designer Kurti / Custom Dress">
-                      Designer Kurti / Custom Dress
-                    </option>
-                    <option value="Embroidery & Alterations">Embroidery &amp; Alterations</option>
-                  </select>
+                    label="Enquiry Topic"
+                    value={serviceTypeValue}
+                    onChange={(val) => setValue('serviceType', val, { shouldValidate: true })}
+                    options={[
+                      { value: 'Custom Blouse Stitching', label: 'Custom Blouse Stitching' },
+                      { value: 'Bridal Blouse Stitching', label: 'Bridal Blouse Stitching' },
+                      {
+                        value: 'Traditional & Festive Outfit',
+                        label: 'Traditional & Festive Outfit',
+                      },
+                      {
+                        value: 'Designer Kurti / Custom Dress',
+                        label: 'Designer Kurti / Custom Dress',
+                      },
+                      { value: 'Embroidery & Alterations', label: 'Embroidery & Alterations' },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1.5">

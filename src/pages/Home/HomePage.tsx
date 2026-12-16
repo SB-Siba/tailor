@@ -15,10 +15,17 @@ import {
   Palette,
 } from 'lucide-react';
 import { SectionHeading } from '@/components/common/SectionHeading';
-import { EditorialMediaFrame } from '@/components/common/EditorialMediaFrame';
+import { GeometricImage, type GeometricShape } from '@/components/common/GeometricImage';
+import { AnimatedImageReveal, type RevealDirection } from '@/components/animations/AnimatedImageReveal';
+import { ImageHoverOverlay } from '@/components/animations/ImageHoverOverlay';
+import { ScrollTextReveal } from '@/components/animations/ScrollTextReveal';
+import { AnimatedDecorativeLine } from '@/components/animations/AnimatedDecorativeLine';
 import { WhatsAppButton } from '@/components/buttons/WhatsAppButton';
 import { ProductCard } from '@/components/products/ProductCard';
 import { HowItWorksSequentialSection } from '@/components/sections/HowItWorksSequentialSection';
+import { SpiralTrailCarousel } from '@/components/sections/SpiralTrailCarousel';
+import { VerticalImageColumns } from '@/components/sections/VerticalImageColumns';
+import { FragmentedProductBanner } from '@/components/sections/FragmentedProductBanner';
 import { MEDIA_MANIFEST } from '@/config/media';
 import { COLLECTION_CATEGORIES } from '@/data/categories';
 import { PRODUCTS } from '@/data/products';
@@ -31,6 +38,35 @@ import { usePageMeta } from '@/hooks/usePageMeta';
 import { cn } from '@/utils/cn';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
+
+const COLLECTION_SHAPES: GeometricShape[] = [
+  'editorial-polygon',
+  'rounded-asymmetric',
+  'hexagon',
+  'diamond',
+  'slanted-polygon',
+  'parallelogram',
+  'rectangle',
+];
+
+const COLLECTION_REVEALS: RevealDirection[] = [
+  'left-to-right',
+  'bottom-to-top',
+  'diagonal-bl-tr',
+  'right-to-left',
+  'diagonal-tl-br',
+  'top-to-bottom',
+  'diagonal-br-tl',
+];
+
+const PRODUCT_REVEALS: RevealDirection[] = [
+  'bottom-to-top',
+  'left-to-right',
+  'diagonal-bl-tr',
+  'right-to-left',
+  'diagonal-tr-bl',
+  'top-to-bottom',
+];
 
 const CONTEMPORARY_STYLES = [
   { title: 'Modern Ethnic Wear', desc: 'Clean tailored drapes with contemporary structure.' },
@@ -92,20 +128,18 @@ export function HomePage() {
 
       const mm = gsap.matchMedia();
 
-      // Hero Entrance
       gsap.from('.hero-entrance', {
-        y: 26,
+        y: 24,
         opacity: 0,
         duration: 0.85,
         stagger: 0.1,
         ease: 'power3.out',
       });
 
-      // Parallax C & D on Desktop
       mm.add('(min-width: 768px)', () => {
         // Parallax C: Craftsmanship Layered Image
         gsap.to('.parallax-craft-layer', {
-          y: -40,
+          y: -38,
           ease: 'none',
           scrollTrigger: {
             trigger: '.parallax-craft-section',
@@ -132,22 +166,31 @@ export function HomePage() {
         );
       });
 
-      // Subtle section reveals
-      gsap.utils.toArray<HTMLElement>('.reveal-section').forEach((section) => {
-        gsap.from(section, {
-          y: 24,
+      gsap.utils.toArray<HTMLElement>('.stagger-grid').forEach((grid) => {
+        const items = grid.querySelectorAll('.stagger-item');
+        if (!items.length) return;
+        gsap.from(items, {
+          y: 22,
           opacity: 0,
-          duration: 0.7,
+          duration: 0.65,
+          stagger: 0.08,
           ease: 'power2.out',
+          immediateRender: false,
+          clearProps: 'transform,opacity',
           scrollTrigger: {
-            trigger: section,
-            start: 'top 86%',
+            trigger: grid,
+            start: 'top 92%',
             once: true,
           },
         });
       });
 
-      return () => mm.revert();
+      const refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(), 300);
+
+      return () => {
+        window.clearTimeout(refreshTimer);
+        mm.revert();
+      };
     },
     { scope: pageRef }
   );
@@ -157,16 +200,14 @@ export function HomePage() {
 
   return (
     <div ref={pageRef} className="overflow-x-clip">
-      {/* SECTION 1: CINEMATIC HERO (FIXED BACKGROUND + LEFT BLACK TO RIGHT IMAGE) */}
-      <section className="hero-section relative min-h-[calc(100svh-4rem)] flex items-center bg-[#090608] text-ivory overflow-hidden pb-24 sm:pb-28">
-        {/* Fixed background clipped strictly to hero bounds; image shifted right so woman & sewing machine are 100% clear */}
+      {/* SECTION 2: CINEMATIC HERO (PARALLAX A — FIXED BACKGROUND + LEFT BLACK TO RIGHT IMAGE) */}
+      <section className="hero-section relative min-h-[100svh] flex items-center bg-[#090608] text-ivory overflow-hidden pt-20 pb-24 sm:pb-28">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{ clipPath: 'inset(0)' }}
         >
           <div className="fixed inset-0 bg-[#090608]">
-            {/* Desktop: full-clarity tailor + sewing machine on the right 68% */}
             <div className="hidden md:block absolute inset-y-0 right-0 left-[32%]">
               <img
                 src={MEDIA_MANIFEST.heroTailorStudio.src}
@@ -175,7 +216,6 @@ export function HomePage() {
                 decoding="async"
                 className="h-full w-full object-cover object-[28%_center]"
               />
-              {/* Soft seamless feather only at the left edge of the image */}
               <div
                 className="absolute inset-0"
                 style={{
@@ -185,7 +225,6 @@ export function HomePage() {
               />
             </div>
 
-            {/* Mobile: bright upper/center image with dark bottom gradient for text */}
             <div className="md:hidden absolute inset-0">
               <img
                 src={MEDIA_MANIFEST.heroTailorStudio.src}
@@ -205,15 +244,21 @@ export function HomePage() {
           </div>
         </div>
 
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <div className="max-w-lg lg:max-w-xl space-y-6">
             <p className="hero-entrance text-xs font-semibold uppercase tracking-[0.28em] text-gold-light">
               Contemporary Indian Fashion &amp; Custom Tailoring
             </p>
 
-            <h1 className="hero-entrance font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-ivory">
-              Where Every Stitch Becomes a Statement.
-            </h1>
+            <ScrollTextReveal
+              as="h1"
+              text="Where Every Stitch Becomes a Statement."
+              mode="chars"
+              immediate
+              className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-[1.06] text-ivory"
+            />
+
+            <AnimatedDecorativeLine direction="horizontal" immediate delay={0.25} />
 
             <p className="hero-entrance text-sm sm:text-base leading-relaxed text-ivory-warm/90 max-w-xl">
               Discover beautifully crafted designs, personalised tailoring and timeless fashion.
@@ -240,7 +285,6 @@ export function HomePage() {
           </div>
         </div>
 
-        {/* Bottom-Centered Animated Scroll Indicator */}
         <a
           href="#brand-intro"
           className="hero-entrance absolute bottom-5 sm:bottom-7 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center gap-2 text-center text-[10px] sm:text-xs uppercase tracking-[0.24em] text-rose-soft hover:text-gold-light transition-colors whitespace-nowrap"
@@ -253,16 +297,20 @@ export function HomePage() {
         </a>
       </section>
 
-      {/* SECTION 2: BRAND INTRODUCTION */}
-      <section id="brand-intro" className="reveal-section bg-ivory-layered py-16 sm:py-24">
+      {/* SECTION 3: BRAND INTRODUCTION */}
+      <section id="brand-intro" className="bg-ivory-layered py-16 sm:py-24">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-5 relative">
-            <EditorialMediaFrame
-              src={MEDIA_MANIFEST.measuringFitting.src}
-              alt={MEDIA_MANIFEST.measuringFitting.alt}
-              aspectClass="aspect-[4/5]"
-            />
-            <div className="pointer-events-none -bottom-5 -right-4 hidden sm:block absolute rounded-editorial border border-gold/40 bg-burgundy px-5 py-3 text-ivory shadow-editorial">
+            <ImageHoverOverlay caption="Curated Textiles" tone="burgundy">
+              <AnimatedImageReveal
+                src={MEDIA_MANIFEST.fabricsFlatlay.src}
+                alt={MEDIA_MANIFEST.fabricsFlatlay.alt}
+                revealDirection="left-to-right"
+                overlayColour="burgundy"
+                aspectClass="aspect-[4/5]"
+              />
+            </ImageHoverOverlay>
+            <div className="pointer-events-none -bottom-5 -right-4 hidden sm:block absolute z-30 rounded-editorial border border-gold/40 bg-burgundy px-5 py-3 text-ivory shadow-editorial">
               <p className="font-script text-2xl text-gold-light leading-none">Bespoke Fit</p>
               <p className="text-[10px] uppercase tracking-[0.2em] text-ivory-warm/80 mt-1">
                 Crafted Around You
@@ -296,8 +344,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 3: FEATURED COLLECTIONS */}
-      <section className="reveal-section py-16 sm:py-24 bg-atelier-weave border-y border-gold/20">
+      {/* SECTION 4: FEATURED COLLECTIONS (GEOMETRIC SHAPES + MULTI-DIRECTIONAL REVEALS) */}
+      <section className="py-16 sm:py-24 bg-atelier-weave border-y border-gold/20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <SectionHeading
             eyebrow="Curated Categories"
@@ -305,23 +353,28 @@ export function HomePage() {
             description="Explore custom-stitched designer blouses, bridal ensembles, festive wear, kurtis, and contemporary ethnic silhouettes."
           />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger-grid grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             {featuredCategories.map((cat, idx) => (
               <Link
                 key={cat.id}
                 to={`/collections?category=${cat.slug}`}
                 className={cn(
-                  'group editorial-image-zoom relative overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial',
+                  'stagger-item group flex flex-col overflow-hidden rounded-editorial border border-gold/30 bg-ivory-pure p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-editorial',
                   idx === 0 && 'sm:col-span-2 lg:col-span-2'
                 )}
               >
-                <EditorialMediaFrame
+                <GeometricImage
                   src={cat.assetPath}
                   alt={cat.alt}
-                  aspectClass={idx === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]'}
-                  className="rounded-none border-0"
+                  shape={COLLECTION_SHAPES[idx % COLLECTION_SHAPES.length]}
+                  aspectRatio={idx === 0 ? 'aspect-[16/9]' : 'aspect-[4/3]'}
+                  objectPosition="center top"
+                  revealDirection={COLLECTION_REVEALS[idx % COLLECTION_REVEALS.length]}
+                  overlayColour={idx % 2 === 0 ? 'burgundy' : 'wine'}
+                  hoverEffect
+                  border={false}
                 />
-                <div className="p-6 space-y-1.5">
+                <div className="pt-4 px-1 space-y-1.5">
                   <div className="flex items-center justify-between">
                     <h3 className="font-serif text-2xl font-semibold text-burgundy group-hover:text-wine transition-colors">
                       {cat.name}
@@ -336,7 +389,7 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 4: SIGNATURE TAILORING EXPERIENCE (FIXED BACKGROUND PARALLAX B) */}
+      {/* SECTION 5: TAILORING STUDIO PARALLAX (PARALLAX B) */}
       <section className="parallax-studio-section relative min-h-[75vh] flex items-center bg-[#090608] text-ivory overflow-hidden">
         <div
           aria-hidden="true"
@@ -358,9 +411,13 @@ export function HomePage() {
           <p className="font-script text-3xl sm:text-4xl text-gold-light">
             The Atelier in Motion
           </p>
-          <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight">
-            Crafted by Hands. Designed for You.
-          </h2>
+          <ScrollTextReveal
+            as="h2"
+            text="Crafted by Hands. Designed for You."
+            mode="words"
+            className="font-serif text-4xl sm:text-5xl lg:text-6xl font-semibold leading-tight text-ivory"
+          />
+          <AnimatedDecorativeLine direction="horizontal-center" className="mx-auto" />
           <p className="mx-auto max-w-2xl text-sm sm:text-base leading-relaxed text-ivory-warm/90">
             Every curve, dart, and border is guided with steady hands on the machine—turning raw
             silks and delicate textiles into structured, comfortable couture.
@@ -376,11 +433,20 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 5: HOW IT WORKS (7-STEP SEQUENTIAL GSAP SCROLL) */}
+      {/* SECTION 6: HOW IT WORKS (7-STEP SEQUENTIAL GSAP SCROLL) */}
       <HowItWorksSequentialSection />
 
-      {/* SECTION 6: FEATURED DESIGNS */}
-      <section className="reveal-section py-16 sm:py-24 bg-ivory-layered">
+      {/* SECTION 7: SPIRAL TRAIL CAROUSEL */}
+      <SpiralTrailCarousel />
+
+      {/* SECTION 8: THREE-COLUMN VERTICAL IMAGE FLOW */}
+      <VerticalImageColumns />
+
+      {/* SECTION 10: FRAGMENTED PRODUCT REVEAL BANNER */}
+      <FragmentedProductBanner />
+
+      {/* SECTION 11: FEATURED DESIGNS */}
+      <section className="py-16 sm:py-24 bg-ivory-layered">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <SectionHeading
             eyebrow="Atelier Showcase"
@@ -388,9 +454,14 @@ export function HomePage() {
             description="Explore our signature creations—each custom-tailored to your fabric, colour palette, and measurements."
           />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {featuredProducts.slice(0, 6).map((product) => (
-              <ProductCard key={product.id} product={product} />
+          <div className="stagger-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {featuredProducts.slice(0, 6).map((product, idx) => (
+              <div key={product.id} className="stagger-item">
+                <ProductCard
+                  product={product}
+                  revealDirection={PRODUCT_REVEALS[idx % PRODUCT_REVEALS.length]}
+                />
+              </div>
             ))}
           </div>
 
@@ -406,8 +477,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 7: CONTEMPORARY INDIAN FASHION */}
-      <section className="reveal-section py-16 sm:py-24 bg-burgundy text-ivory">
+      {/* SECTION 12: CONTEMPORARY INDIAN FASHION */}
+      <section className="py-16 sm:py-24 bg-burgundy text-ivory">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6 space-y-6">
             <SectionHeading
@@ -419,11 +490,11 @@ export function HomePage() {
               description="From modern ethnic co-ords and fusion silhouettes to statement saree blouses and festive couture, SP Collections brings contemporary polish to Indian dressing."
             />
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="stagger-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               {CONTEMPORARY_STYLES.map((style) => (
                 <div
                   key={style.title}
-                  className="rounded-editorial border border-gold/25 bg-burgundy-deep/55 p-4 space-y-1"
+                  className="stagger-item rounded-editorial border border-gold/25 bg-burgundy-deep/55 p-4 space-y-1"
                 >
                   <h3 className="font-serif text-lg font-semibold text-gold-light">
                     {style.title}
@@ -435,38 +506,57 @@ export function HomePage() {
           </div>
 
           <div className="lg:col-span-6 grid grid-cols-2 gap-4">
-            <EditorialMediaFrame
-              src={MEDIA_MANIFEST.contemporaryEthnic.src}
-              alt={MEDIA_MANIFEST.contemporaryEthnic.alt}
-              aspectClass="aspect-[3/4]"
-            />
-            <EditorialMediaFrame
-              src={MEDIA_MANIFEST.festiveAnarkali.src}
-              alt={MEDIA_MANIFEST.festiveAnarkali.alt}
-              aspectClass="aspect-[3/4]"
-              className="mt-8"
-            />
+            <ImageHoverOverlay caption="Contemporary Ethnic" tone="charcoal">
+              <AnimatedImageReveal
+                src={MEDIA_MANIFEST.contemporaryEthnic.src}
+                alt={MEDIA_MANIFEST.contemporaryEthnic.alt}
+                revealDirection="diagonal-bl-tr"
+                overlayColour="gold"
+                aspectClass="aspect-[3/4]"
+                objectPosition="center top"
+              />
+            </ImageHoverOverlay>
+            <div className="mt-8">
+              <ImageHoverOverlay caption="Festive Couture" tone="charcoal">
+                <AnimatedImageReveal
+                  src={MEDIA_MANIFEST.festiveAnarkali.src}
+                  alt={MEDIA_MANIFEST.festiveAnarkali.alt}
+                  revealDirection="diagonal-tr-bl"
+                  overlayColour="wine"
+                  aspectClass="aspect-[3/4]"
+                  objectPosition="center top"
+                />
+              </ImageHoverOverlay>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 8: CRAFTSMANSHIP AND DETAILS (PARALLAX C) */}
-      <section className="parallax-craft-section reveal-section py-16 sm:py-24 bg-ivory-pure border-y border-gold/20">
+      {/* SECTION 13: CRAFTSMANSHIP AND DETAILS (PARALLAX C) */}
+      <section className="parallax-craft-section py-16 sm:py-24 bg-ivory-pure border-y border-gold/20">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6 grid grid-cols-12 gap-4 items-center">
             <div className="col-span-7">
-              <EditorialMediaFrame
-                src={MEDIA_MANIFEST.finalRevealCouture.src}
-                alt={MEDIA_MANIFEST.finalRevealCouture.alt}
-                aspectClass="aspect-[3/4]"
-              />
+              <ImageHoverOverlay caption="Zari &amp; Pearl Work" tone="burgundy">
+                <AnimatedImageReveal
+                  src={MEDIA_MANIFEST.zariEmbroideryAdda.src}
+                  alt={MEDIA_MANIFEST.zariEmbroideryAdda.alt}
+                  revealDirection="bottom-to-top"
+                  overlayColour="burgundy"
+                  aspectClass="aspect-[3/4]"
+                />
+              </ImageHoverOverlay>
             </div>
             <div className="col-span-5 parallax-craft-layer">
-              <EditorialMediaFrame
-                src={MEDIA_MANIFEST.measuringFitting.src}
-                alt={MEDIA_MANIFEST.measuringFitting.alt}
-                aspectClass="aspect-square"
-              />
+              <ImageHoverOverlay caption="Precision Measuring" tone="charcoal">
+                <AnimatedImageReveal
+                  src={MEDIA_MANIFEST.measuringFitting.src}
+                  alt={MEDIA_MANIFEST.measuringFitting.alt}
+                  revealDirection="right-to-left"
+                  overlayColour="gold"
+                  aspectClass="aspect-square"
+                />
+              </ImageHoverOverlay>
             </div>
           </div>
 
@@ -479,7 +569,7 @@ export function HomePage() {
               description="True luxury lives in the details: balanced neckline curves, sculpted sleeve proportions, delicate embroidery, fine bias piping, and clean inner finishing."
             />
 
-            <div className="grid grid-cols-2 gap-3 text-xs text-charcoal-soft pt-2">
+            <div className="stagger-grid grid grid-cols-2 gap-3 text-xs text-charcoal-soft pt-2">
               {[
                 'Hand-Guided Embroidery',
                 'Custom Neckline Geometry',
@@ -490,7 +580,7 @@ export function HomePage() {
               ].map((detail) => (
                 <div
                   key={detail}
-                  className="flex items-center gap-2 rounded-editorial border border-gold/25 bg-ivory px-3 py-2.5"
+                  className="stagger-item flex items-center gap-2 rounded-editorial border border-gold/25 bg-ivory px-3 py-2.5"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-wine shrink-0" />
                   <span>{detail}</span>
@@ -501,19 +591,19 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 9: WHY CHOOSE SP COLLECTIONS */}
-      <section className="reveal-section py-16 sm:py-24 bg-atelier-weave">
+      {/* SECTION 14: WHY CHOOSE SP COLLECTIONS */}
+      <section className="py-16 sm:py-24 bg-atelier-weave">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-12">
           <SectionHeading
             eyebrow="The Studio Promise"
             title="Why Choose SP Collections?"
           />
 
-          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="stagger-grid grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {WHY_CHOOSE_POINTS.map((point) => (
               <div
                 key={point.title}
-                className="rounded-editorial border border-gold/30 bg-ivory-pure p-6 space-y-3 shadow-sm transition-all hover:border-gold hover:shadow-editorial"
+                className="stagger-item rounded-editorial border border-gold/30 bg-ivory-pure p-6 space-y-3 shadow-sm transition-all hover:border-gold hover:shadow-editorial"
               >
                 <div className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-burgundy text-gold-light">
                   <point.icon className="h-5 w-5" />
@@ -526,8 +616,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 10: CUSTOMER TESTIMONIALS */}
-      <section className="reveal-section py-16 sm:py-24 bg-ivory-pure border-y border-gold/20">
+      {/* SECTION 15: CUSTOMER TESTIMONIALS */}
+      <section className="py-16 sm:py-24 bg-ivory-pure border-y border-gold/20">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 space-y-8 text-center">
           <SectionHeading
             eyebrow="Client Voices"
@@ -563,8 +653,8 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 11: FAQ */}
-      <section className="reveal-section py-16 sm:py-24 bg-ivory">
+      {/* SECTION 16: FAQ */}
+      <section className="py-16 sm:py-24 bg-ivory">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 space-y-10">
           <SectionHeading eyebrow="Questions &amp; Guidance" title="Frequently Asked Questions" />
 
@@ -604,14 +694,18 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* SECTION 12: FINAL COLLECTION REVEAL & CTA (PARALLAX D) */}
+      {/* SECTION 17: FINAL CTA & COLLECTION REVEAL (PARALLAX D) */}
       <section className="parallax-reveal-section py-16 sm:py-24 bg-atelier-silk text-ivory overflow-hidden">
         <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-6 space-y-6">
             <p className="font-script text-3xl text-gold-light">Bespoke Couture</p>
-            <h2 className="font-serif text-3xl sm:text-5xl font-semibold leading-tight">
-              Your Perfect Design Begins With a Conversation.
-            </h2>
+            <ScrollTextReveal
+              as="h2"
+              text="Your Perfect Design Begins With a Conversation."
+              mode="words"
+              className="font-serif text-3xl sm:text-5xl font-semibold leading-tight text-ivory"
+            />
+            <AnimatedDecorativeLine direction="horizontal" />
             <p className="text-sm sm:text-base text-ivory-warm/85 max-w-xl leading-relaxed">
               Have a design in mind? Share your inspiration and let us help you explore your next
               creation.
@@ -628,19 +722,21 @@ export function HomePage() {
 
           <div className="lg:col-span-6">
             <div className="parallax-reveal-mask overflow-hidden rounded-editorial border border-gold/40 shadow-editorial">
-              <img
-                src={MEDIA_MANIFEST.finalRevealCouture.src}
-                alt={MEDIA_MANIFEST.finalRevealCouture.alt}
-                loading="lazy"
-                className="aspect-[4/3] w-full object-cover"
-              />
+              <ImageHoverOverlay caption="Bespoke Bridal Couture" tone="burgundy">
+                <img
+                  src={MEDIA_MANIFEST.finalRevealCouture.src}
+                  alt={MEDIA_MANIFEST.finalRevealCouture.alt}
+                  loading="lazy"
+                  className="aspect-[4/3] w-full object-cover object-top"
+                />
+              </ImageHoverOverlay>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SECTION 13: INSTAGRAM & GALLERY PREVIEW */}
-      <section className="reveal-section py-16 sm:py-24 bg-ivory-pure">
+      {/* SECTION 18: INSTAGRAM & GALLERY PREVIEW */}
+      <section className="py-16 sm:py-24 bg-ivory-pure">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <SectionHeading
@@ -661,17 +757,22 @@ export function HomePage() {
           </div>
 
           <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
-            {GALLERY_ITEMS.slice(0, 6).map((item) => (
+            {GALLERY_ITEMS.slice(0, 6).map((item, idx) => (
               <Link
                 key={item.id}
                 to="/gallery"
-                className="group editorial-image-zoom relative block overflow-hidden rounded-editorial"
+                className="block overflow-hidden rounded-editorial"
               >
-                <EditorialMediaFrame
-                  src={item.src}
-                  alt={item.title}
-                  aspectClass="aspect-square"
-                />
+                <ImageHoverOverlay caption={item.category} tone="charcoal">
+                  <AnimatedImageReveal
+                    src={item.src}
+                    alt={item.title}
+                    revealDirection={COLLECTION_REVEALS[idx % COLLECTION_REVEALS.length]}
+                    overlayColour="burgundy"
+                    aspectClass="aspect-square"
+                    objectPosition="center top"
+                  />
+                </ImageHoverOverlay>
               </Link>
             ))}
           </div>

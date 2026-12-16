@@ -132,12 +132,8 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 pt-6 border-t border-gold/20 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-ivory-warm/70">
-          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center sm:text-left">
-            <p>
-              &copy; {year} {SITE_CONFIG.brandName}. All rights reserved.
-            </p>
-            <span className="hidden sm:inline text-gold/40">·</span>
+        <div className="mt-12 pt-6 border-t border-gold/20 grid grid-cols-1 md:grid-cols-3 items-center gap-4 text-xs text-ivory-warm/70">
+          <div className="text-center md:text-left">
             <p>
               Crafted by{' '}
               <a
@@ -150,7 +146,12 @@ export function Footer() {
               </a>
             </p>
           </div>
-          <div className="flex items-center gap-6">
+
+          <p className="text-center">
+            &copy; {year} {SITE_CONFIG.brandName}. All rights reserved.
+          </p>
+
+          <div className="flex items-center justify-center md:justify-end gap-6">
             <Link to="/privacy-policy" className="hover:text-gold-light transition-colors">
               Privacy Policy
             </Link>
