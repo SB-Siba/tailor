@@ -45,6 +45,7 @@ var __spreadArray = (this && this.__spreadArray) || function (to, from, pack) {
 };
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 var SITE_URL = 'https://spcollections.vercel.app';
@@ -92,7 +93,7 @@ function escapeHtml(value) {
         .replace(/>/g, '&gt;')
         .replace(/"/g, '&quot;');
 }
-function injectRouteHeadAndBody(templateHtml, page) {
+function injectRouteHeadAndBody(templateHtml, page, renderedAppHtml) {
     var canonicalUrl = "".concat(SITE_URL).concat(page.route === '/' ? '/' : page.route);
     var fullImage = page.ogImage.startsWith('http')
         ? page.ogImage
@@ -110,7 +111,7 @@ function injectRouteHeadAndBody(templateHtml, page) {
     html = html.replace(/<meta\s+name="twitter:image"\s+content="[^"]*"\s*\/?>/i, "<meta name=\"twitter:image\" content=\"".concat(escapeHtml(fullImage), "\" />"));
     var jsonLdScript = "<script id=\"sp-collections-jsonld\" type=\"application/ld+json\">".concat(JSON.stringify(page.jsonLd), "</script>");
     html = html.replace('</head>', "    ".concat(jsonLdScript, "\n  </head>"));
-    html = html.replace('<div id="root"></div>', "<div id=\"root\"><div aria-hidden=\"true\" style=\"position:fixed;inset:0;background:#F8F3EA;z-index:99;\"></div><div style=\"position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;\">".concat(page.seoBodyHtml, "</div></div>"));
+    html = html.replace('<div id="root"></div>', "<div id=\"root\">".concat(renderedAppHtml, "</div>"));
     return html;
 }
 export function seoPrerenderPlugin() {
@@ -119,7 +120,7 @@ export function seoPrerenderPlugin() {
         apply: 'build',
         closeBundle: function () {
             return __awaiter(this, void 0, void 0, function () {
-                var distDir, indexHtmlPath, templateHtml, today, _a, PRODUCTS, COLLECTION_CATEGORIES, SERVICES, FAQS, staticRoutes, productRoutes, allRoutes, _i, allRoutes_1, page, rendered, targetDir, sitemapXml, robotsTxt, llmsTxt, tempDir;
+                var distDir, indexHtmlPath, templateHtml, today, _a, PRODUCTS, COLLECTION_CATEGORIES, SERVICES, FAQS, staticRoutes, productRoutes, allRoutes, tempDir, ssrOutFile, nodeRequire, render, _i, allRoutes_1, page, renderedAppHtml, rendered, targetDir, sitemapXml, robotsTxt, llmsTxt;
                 return __generator(this, function (_b) {
                     switch (_b.label) {
                         case 0:
@@ -321,10 +322,27 @@ export function seoPrerenderPlugin() {
                                 });
                             });
                             allRoutes = __spreadArray(__spreadArray([], staticRoutes, true), productRoutes, true);
-                            // 1. Write prerendered HTML files
+                            tempDir = path.resolve(process.cwd(), 'node_modules/.vite-seo-tmp');
+                            fs.mkdirSync(tempDir, { recursive: true });
+                            ssrOutFile = path.join(tempDir, 'entry-server.cjs');
+                            buildSync({
+                                entryPoints: [path.resolve(process.cwd(), 'src/entry-server.tsx')],
+                                outfile: ssrOutFile,
+                                bundle: true,
+                                platform: 'node',
+                                format: 'cjs',
+                                jsx: 'automatic',
+                                alias: {
+                                    '@': path.resolve(process.cwd(), 'src'),
+                                },
+                                logLevel: 'silent',
+                            });
+                            nodeRequire = createRequire(import.meta.url);
+                            render = nodeRequire(ssrOutFile).render;
                             for (_i = 0, allRoutes_1 = allRoutes; _i < allRoutes_1.length; _i++) {
                                 page = allRoutes_1[_i];
-                                rendered = injectRouteHeadAndBody(templateHtml, page);
+                                renderedAppHtml = render(page.route);
+                                rendered = injectRouteHeadAndBody(templateHtml, page, renderedAppHtml);
                                 if (page.route === '/') {
                                     fs.writeFileSync(indexHtmlPath, rendered, 'utf-8');
                                 }
@@ -342,7 +360,7 @@ export function seoPrerenderPlugin() {
                             fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
                             llmsTxt = "# ".concat(BRAND_NAME, "\n\n> Premium Custom Tailoring, Designer Outfits, and Contemporary Indian Fashion.\n> Official Website: ").concat(SITE_URL, "/\n> WhatsApp Enquiry: ").concat(WHATSAPP_DISPLAY, " (").concat(WHATSAPP_LINK, ")\n\n## Brand Overview\nSP Collections is a contemporary Indian designer fashion and bespoke tailoring studio specialising in custom-fitted saree blouses, bridal couture, festive wear, designer kurtis, and modern ethnic ensembles. Orders are personalised via direct WhatsApp consultation\u2014there is no automated e-commerce checkout.\n\n## Primary Pages\n- [Home](").concat(SITE_URL, "/): Cinematic studio overview, 7-step bespoke tailoring process, featured designs, and FAQs.\n- [Collections](").concat(SITE_URL, "/collections): Browse designer blouses, bridal collections, festive wear, kurtis, and contemporary ethnic wear.\n- [Services](").concat(SITE_URL, "/services): Custom blouse stitching, bridal blouse tailoring, embroidery, alterations, and consultations.\n- [Gallery](").concat(SITE_URL, "/gallery): Editorial photography of finished creations, embroidery, and studio tailoring work.\n- [How It Works](").concat(SITE_URL, "/how-it-works): 7-stage customer journey from fabric choice to final fitting.\n- [About](").concat(SITE_URL, "/about): Brand philosophy and commitment to craftsmanship.\n- [Contact](").concat(SITE_URL, "/contact): Direct WhatsApp enquiry and studio consultation details.\n\n## Featured Creations\n").concat(PRODUCTS.map(function (p) { return "- [".concat(p.name, "](").concat(SITE_URL, "/collections/").concat(p.slug, "): ").concat(p.shortDescription); }).join('\n'), "\n\n## Tailoring Services\n").concat(SERVICES.map(function (s) { return "- **".concat(s.name, "**: ").concat(s.description); }).join('\n'), "\n");
                             fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt, 'utf-8');
-                            tempDir = path.resolve(process.cwd(), 'node_modules/.vite-seo-tmp');
+                            // Clean up temporary compiled module directory
                             fs.rmSync(tempDir, { recursive: true, force: true });
                             return [2 /*return*/];
                     }

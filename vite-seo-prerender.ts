@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
 import { buildSync } from 'esbuild';
 import type { Plugin } from 'vite';
@@ -83,7 +84,11 @@ interface PrerenderRoute {
   seoBodyHtml: string;
 }
 
-function injectRouteHeadAndBody(templateHtml: string, page: PrerenderRoute): string {
+function injectRouteHeadAndBody(
+  templateHtml: string,
+  page: PrerenderRoute,
+  renderedAppHtml: string
+): string {
   const canonicalUrl = `${SITE_URL}${page.route === '/' ? '/' : page.route}`;
   const fullImage = page.ogImage.startsWith('http')
     ? page.ogImage
@@ -141,10 +146,7 @@ function injectRouteHeadAndBody(templateHtml: string, page: PrerenderRoute): str
   )}</script>`;
 
   html = html.replace('</head>', `    ${jsonLdScript}\n  </head>`);
-  html = html.replace(
-    '<div id="root"></div>',
-    `<div id="root"><div aria-hidden="true" style="position:fixed;inset:0;background:#F8F3EA;z-index:99;"></div><div style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;">${page.seoBodyHtml}</div></div>`
-  );
+  html = html.replace('<div id="root"></div>', `<div id="root">${renderedAppHtml}</div>`);
 
   return html;
 }
@@ -369,9 +371,30 @@ export function seoPrerenderPlugin(): Plugin {
 
       const allRoutes = [...staticRoutes, ...productRoutes];
 
-      // 1. Write prerendered HTML files
+      // 1. Prerender full React HTML for every route via esbuild-compiled Node SSR bundle
+      const tempDir = path.resolve(process.cwd(), 'node_modules/.vite-seo-tmp');
+      fs.mkdirSync(tempDir, { recursive: true });
+      const ssrOutFile = path.join(tempDir, 'entry-server.cjs');
+
+      buildSync({
+        entryPoints: [path.resolve(process.cwd(), 'src/entry-server.tsx')],
+        outfile: ssrOutFile,
+        bundle: true,
+        platform: 'node',
+        format: 'cjs',
+        jsx: 'automatic',
+        alias: {
+          '@': path.resolve(process.cwd(), 'src'),
+        },
+        logLevel: 'silent',
+      });
+
+      const nodeRequire = createRequire(import.meta.url);
+      const { render } = nodeRequire(ssrOutFile) as { render: (url: string) => string };
+
       for (const page of allRoutes) {
-        const rendered = injectRouteHeadAndBody(templateHtml, page);
+        const renderedAppHtml = render(page.route);
+        const rendered = injectRouteHeadAndBody(templateHtml, page, renderedAppHtml);
         if (page.route === '/') {
           fs.writeFileSync(indexHtmlPath, rendered, 'utf-8');
         } else {
@@ -450,7 +473,6 @@ ${SERVICES.map((s) => `- **${s.name}**: ${s.description}`).join('\n')}
       fs.writeFileSync(path.join(distDir, 'llms.txt'), llmsTxt, 'utf-8');
 
       // Clean up temporary compiled module directory
-      const tempDir = path.resolve(process.cwd(), 'node_modules/.vite-seo-tmp');
       fs.rmSync(tempDir, { recursive: true, force: true });
     },
   };
