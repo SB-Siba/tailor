@@ -23,7 +23,7 @@ import { AnimatedDecorativeLine } from '@/components/animations/AnimatedDecorati
 import { WhatsAppButton } from '@/components/buttons/WhatsAppButton';
 import { ProductCard } from '@/components/products/ProductCard';
 import { HowItWorksSequentialSection } from '@/components/sections/HowItWorksSequentialSection';
-import { SpiralTrailCarousel } from '@/components/sections/SpiralTrailCarousel';
+import { CurvedGalleryArc } from '@/components/sections/CurvedGalleryArc';
 import { VerticalImageColumns } from '@/components/sections/VerticalImageColumns';
 import { FragmentedProductBanner } from '@/components/sections/FragmentedProductBanner';
 import { MEDIA_MANIFEST } from '@/config/media';
@@ -436,8 +436,8 @@ export function HomePage() {
       {/* SECTION 6: HOW IT WORKS (7-STEP SEQUENTIAL GSAP SCROLL) */}
       <HowItWorksSequentialSection />
 
-      {/* SECTION 7: SPIRAL TRAIL CAROUSEL */}
-      <SpiralTrailCarousel />
+      {/* SECTION 7: CURVED GALLERY ARC CAROUSEL */}
+      <CurvedGalleryArc />
 
       {/* SECTION 8: THREE-COLUMN VERTICAL IMAGE FLOW */}
       <VerticalImageColumns />
